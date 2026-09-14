@@ -39,7 +39,7 @@ class Application(Base):
             "user_id",
             "company",
             "position",
-            name="uq_application_company_position"
+            name="uq_application_user_company_position"
         ),
     )
     id: Mapped[int] = mapped_column(primary_key=True)

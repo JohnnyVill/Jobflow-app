@@ -1,8 +1,8 @@
-"""users
+"""applications
 
-Revision ID: dbc963007b21
-Revises: 773ea499c832
-Create Date: 2026-09-14 22:06:34.477946
+Revision ID: d9ddf0257944
+Revises: ee0c01a6f9b5
+Create Date: 2026-09-14 22:41:08.127987
 
 """
 from typing import Sequence, Union
@@ -12,8 +12,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'dbc963007b21'
-down_revision: Union[str, Sequence[str], None] = '773ea499c832'
+revision: str = 'd9ddf0257944'
+down_revision: Union[str, Sequence[str], None] = 'ee0c01a6f9b5'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

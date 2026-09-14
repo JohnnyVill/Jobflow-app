@@ -3,10 +3,10 @@ import os
 from collections.abc import AsyncGenerator
 
 from pwdlib import PasswordHash
-from sqlalchemy import Enum, String, UniqueConstraint, text
+from sqlalchemy import Enum, String, UniqueConstraint, text, ForeignKey
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.ext.hybrid import hybrid_property
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.types import TIMESTAMP
 
 from app.models.application import ApplicationStatus
@@ -36,6 +36,7 @@ class Application(Base):
     __tablename__ = "applications"
     __table_args__ = (
         UniqueConstraint(
+            "user_id",
             "company",
             "position",
             name="uq_application_company_position"
@@ -44,8 +45,9 @@ class Application(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     company: Mapped[str] = mapped_column(String(255), nullable=False)
     position: Mapped[str] = mapped_column(String(255), nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     status: Mapped[ApplicationStatus] = mapped_column(Enum(ApplicationStatus), nullable=False)
-
+    user: Mapped["User"] = relationship(back_populates="applications")
 
 class User(Base):
     __tablename__ = "users"
@@ -56,6 +58,7 @@ class User(Base):
         nullable=False, 
         unique=True
     )
+    applications: Mapped[list["Application"]] = relationship(back_populates="user", passive_deletes=True)
     password_hash: Mapped[str] = mapped_column(
         String(255), 
         deferred=True, 

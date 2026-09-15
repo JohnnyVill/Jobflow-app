@@ -3,8 +3,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from app.api.dependencies import get_current_user
-from app.schemas.user import User
-from app.db.models.users import UserResponse
+from app.db.models.user import User
+from app.schemas.users import UserResponse
 
 users_router = APIRouter(
     prefix="/users", 

@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.database import get_db
-from app.schemas.user import User
-from app.db.models.application import JobApplication
+from app.db.models.user import User
+from app.schemas.application import JobApplication
 from app.services.application_service import (
    create_application,
    delete_application,

@@ -7,8 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import undefer
 
 from app.db.database import get_db
-from app.schemas.user import User
-from app.db.models.users import UserCreation
+from app.db.models.user import User
+from app.schemas.users import UserCreation
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
 

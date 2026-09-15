@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 
 import jwt
 
-from app.db.models.users import UserResponse
+from app.schemas.users import UserResponse
 
 key = os.getenv("JWT_SECRET_KEY")
 token_algorithm = os.getenv("JWT_ALGORITHM")

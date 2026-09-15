@@ -2,8 +2,8 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.database import Application
-from app.models.application import JobApplication
+from app.schemas.application import Application
+from app.db.models.application import JobApplication
 
 
 async def create_application(application: JobApplication, db: AsyncSession):

@@ -1,0 +1,21 @@
+from app.db.database import Base
+from sqlalchemy import Enum, String, UniqueConstraint, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from app.db.models.application import ApplicationStatus
+
+class Application(Base):
+    __tablename__ = "applications"
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "company",
+            "position",
+            name="uq_application_user_company_position"
+        ),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    company: Mapped[str] = mapped_column(String(255), nullable=False)
+    position: Mapped[str] = mapped_column(String(255), nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    status: Mapped[ApplicationStatus] = mapped_column(Enum(ApplicationStatus), nullable=False)
+    user: Mapped["User"] = relationship(back_populates="applications")

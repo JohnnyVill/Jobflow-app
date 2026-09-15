@@ -6,8 +6,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import undefer
 
-from app.db.database import User, get_db
-from app.models.users import UserCreation
+from app.db.database import get_db
+from app.schemas.user import User
+from app.db.models.users import UserCreation
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
 

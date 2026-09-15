@@ -5,8 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import create_access_token
 from app.db.database import get_db
-from app.models.token_response import TokenResponse
-from app.models.users import UserCreation, UserResponse
+from app.db.models.token_response import TokenResponse
+from app.db.models.users import UserCreation, UserResponse
 from app.services.auth_service import authenticate_user, register_user
 
 auth_router = APIRouter(

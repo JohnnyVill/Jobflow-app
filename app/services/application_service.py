@@ -6,11 +6,12 @@ from app.db.models.application import Application
 from app.schemas.application import JobApplication
 
 
-async def create_application(application: JobApplication, db: AsyncSession):
+async def create_application(userId: int, application: JobApplication, db: AsyncSession):
     #check if application already exist
     try:
         
         new_application = Application(
+            user_id = userId,
             company=application.company,
             position=application.position,
             status=application.status

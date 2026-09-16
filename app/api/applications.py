@@ -39,7 +39,8 @@ async def get_app(current_user: CurrentUser, application_id : int, db: DbSession
 
 @applications_router.post("")
 async def make_application(current_user: CurrentUser, application : JobApplication, db: DbSession):
-    success = await create_application(application, db)
+    user_id = current_user.id
+    success = await create_application(user_id, application, db)
 
     if success:
         return success

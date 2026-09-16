@@ -1,7 +1,7 @@
 from app.db.database import Base
 from sqlalchemy import Enum, String, UniqueConstraint, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from app.schemas.application import ApplicationStatus
+from app.core.enums import ApplicationStatus
 
 class Application(Base):
     __tablename__ = "applications"

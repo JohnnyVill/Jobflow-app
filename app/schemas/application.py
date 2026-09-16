@@ -1,13 +1,6 @@
-from enum import StrEnum
-
+from app.core.enums import ApplicationStatus
 from pydantic import BaseModel
 
-
-class ApplicationStatus(StrEnum):
-    APPLIED = "applied"
-    REJECTED = "rejected"
-    INTERVIEW = "interview"
-    OFFER = "offer"
 
 #how incoming json request body should be interpreted
 class JobApplication(BaseModel):

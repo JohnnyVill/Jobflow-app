@@ -7,6 +7,7 @@ from sqlalchemy.orm import undefer
 
 from app.core.security import key, token_algorithm
 from app.db.models.user import User
+from app.db.models.application import Application
 from app.tests.conftest import async_test_session_local
 
 
@@ -437,3 +438,89 @@ async def test_application_routes_reject_invalid_token(
     response = await request(url, **kwargs)
 
     assert response.status_code == 401
+
+async def test_application_assigned_to_current_user(
+    client,
+    auth_headers,
+):
+    response = await client.post(
+        "/applications",
+        json={
+            "company": "Visa",
+            "position": "Software Engineer",
+            "status": "applied",
+        },
+        headers=auth_headers,
+    )
+    expected_user_id = 1
+    assert response.status_code == 200
+
+    application_id = response.json()["id"]
+
+    async with async_test_session_local() as db:
+        result = await db.execute(
+            select(Application)
+            .where(Application.id == application_id)
+        )
+        application = result.scalar_one()
+
+        # Compare this against the authenticated user's id
+        assert application.user_id == expected_user_id
+
+
+async def test_duplicate_application_is_per_user(client, auth_headers):
+    application = {
+        "company": "Visa",
+        "position": "Software Engineer",
+        "status": "applied",
+    }
+
+    # register/login User A
+    # headers_a = ...
+    headers_a = auth_headers
+    first = await client.post(
+        "/applications",
+        json=application,
+        headers=headers_a,
+    )
+    assert first.status_code == 200
+
+    duplicate = await client.post(
+        "/applications",
+        json=application,
+        headers=headers_a,
+    )
+    assert duplicate.status_code == 409
+
+    # register/login User B
+    # headers_b = ...
+      # User B
+    user_b = {
+        "email": "userb@example.com",
+        "password": "password123",
+    }
+
+    register = await client.post(
+        "/auth/register",
+        json=user_b,
+    )
+    assert register.status_code == 200
+
+    login = await client.post(
+        "/auth/login",
+        json=user_b,
+    )
+    assert login.status_code == 200
+
+    token_b = login.json()["access_token"]
+
+    headers_b = {
+        "Authorization": f"Bearer {token_b}"
+    }
+
+    other_user = await client.post(
+        "/applications",
+        json=application,
+        headers=headers_b,
+    )
+    assert other_user.status_code == 200

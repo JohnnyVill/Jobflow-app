@@ -8,7 +8,9 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.db.database import get_db
 from app.main import app
+from dotenv import load_dotenv
 
+load_dotenv()
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
 test_engine = create_async_engine(TEST_DATABASE_URL)
 

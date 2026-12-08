@@ -225,7 +225,7 @@ test_db:5432
 The test PostgreSQL container is also exposed to the host as:
 
 ```text
-localhost:5433
+localhost:15433
 ```
 
 Docker Compose port mappings use:
@@ -237,10 +237,10 @@ HOST_PORT:CONTAINER_PORT
 so:
 
 ```text
-5433:5432
+15433:5432
 ```
 
-means port `5433` on the host forwards to PostgreSQL port `5432` inside the test database container.
+means port `15433` on the host forwards to PostgreSQL port `5432` inside the test database container.
 
 ## Requirements
 

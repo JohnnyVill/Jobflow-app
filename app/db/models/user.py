@@ -1,11 +1,13 @@
 import datetime
 from pwdlib import PasswordHash
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy import String, text
 from sqlalchemy.types import TIMESTAMP
 from app.db.database import Base
+from typing import TYPE_CHECKING
 
+if TYPE_CHECKING:
+    from app.db.models.application import Application
 
 class User(Base):
     __tablename__ = "users"
@@ -22,7 +24,7 @@ class User(Base):
         deferred=True, 
         nullable=False
     )
-    @hybrid_property
+    @property
     def password(self):
         """Getter prevents reading the plain text password"""
         raise AttributeError("Password is not a readable attribute")

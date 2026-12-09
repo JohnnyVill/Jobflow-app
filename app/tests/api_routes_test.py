@@ -301,6 +301,34 @@ async def test_get_applications(client, sample_applications, auth_headers):
     data = response.json()
     assert len(data) == len(sample_applications)
 
+async def test_get_applications_pagination(client, auth_headers):
+    application_ids = []
+    for index in range(21):
+        response = await client.post(
+            "/applications",
+            json={"company": f"Company {index}", "position": "Engineer", "status": "applied"},
+            headers=auth_headers,
+        )
+        assert response.status_code == 200
+        application_ids.append(response.json()["id"])
+
+    for params, expected_ids in (
+        ({}, application_ids[:20]),
+        ({"offset": 20}, application_ids[20:]),
+        ({"offset": 1, "limit": 2}, application_ids[1:3]),
+        ({"offset": 21}, []),
+    ):
+        response = await client.get("/applications", params=params, headers=auth_headers)
+        assert response.status_code == 200
+        assert [application["id"] for application in response.json()] == expected_ids
+
+
+@pytest.mark.parametrize("params", [{"offset": -1}, {"limit": 0}, {"limit": 21}, {"limit": "abc"}])
+async def test_get_applications_rejects_invalid_pagination(client, auth_headers, params):
+    response = await client.get("/applications", params=params, headers=auth_headers)
+    assert response.status_code == 422
+
+
 async def test_get_application_id(client, sample_applications,auth_headers):
     #populate table with data
     for application in sample_applications:
@@ -524,3 +552,8 @@ async def test_duplicate_application_is_per_user(client, auth_headers):
         headers=headers_b,
     )
     assert other_user.status_code == 200
+
+    for headers, owned_application in ((headers_a, first), (headers_b, other_user)):
+        response = await client.get("/applications", params={"limit": 1}, headers=headers)
+        assert response.status_code == 200
+        assert [item["id"] for item in response.json()] == [owned_application.json()["id"]]

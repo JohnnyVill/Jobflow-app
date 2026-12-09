@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.database import get_db
@@ -23,9 +23,13 @@ DbSession = Annotated[AsyncSession, Depends(get_db)]
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 @applications_router.get("")
-async def get_all_applications(current_user: CurrentUser, db: DbSession):
-   applications = await get_applications(db)
-   return applications
+async def get_all_applications(
+    current_user: CurrentUser,
+    db: DbSession,
+    offset: Annotated[int, Query(ge=0, le=2**63 - 1)] = 0,
+    limit: Annotated[int, Query(ge=1, le=20)] = 20,
+):
+    return await get_applications(db, user_id=current_user.id, offset=offset, limit=limit)
 
 
 @applications_router.get("/{application_id}")

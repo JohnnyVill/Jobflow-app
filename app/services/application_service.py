@@ -25,8 +25,15 @@ async def create_application(userId: int, application: JobApplication, db: Async
         return None
 
 
-async def get_applications(db: AsyncSession):
-    applications = await db.execute(select(Application))
+async def get_applications(db: AsyncSession, *, user_id: int, offset: int, limit: int):
+    statement = (
+        select(Application)
+        .where(Application.user_id == user_id)
+        .order_by(Application.id)
+        .offset(offset)
+        .limit(limit)
+    )
+    applications = await db.execute(statement)
     return applications.scalars().all()
 
     

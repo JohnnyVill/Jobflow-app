@@ -2,6 +2,10 @@ from app.db.database import Base
 from sqlalchemy import Enum, String, UniqueConstraint, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.enums import ApplicationStatus
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app.db.models.user import User
 
 class Application(Base):
     __tablename__ = "applications"

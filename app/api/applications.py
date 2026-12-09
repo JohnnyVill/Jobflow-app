@@ -34,7 +34,7 @@ async def get_all_applications(
 
 @applications_router.get("/{application_id}")
 async def get_app(current_user: CurrentUser, application_id : int, db: DbSession):
-    application = await get_application(application_id, db)
+    application = await get_application(current_user.id, application_id, db)
 
     if application:
         return application
@@ -53,7 +53,7 @@ async def make_application(current_user: CurrentUser, application : JobApplicati
 
 @applications_router.delete("/{application_id}")
 async def delete(current_user: CurrentUser, application_id: int, db: DbSession):
-    success = await delete_application(application_id, db)
+    success = await delete_application(current_user.id, application_id, db)
     if success:
         return {"message": "Item deleted"}
     raise HTTPException(status_code=404, detail="Application not found")

@@ -37,16 +37,16 @@ async def get_applications(db: AsyncSession, *, user_id: int, offset: int, limit
     return applications.scalars().all()
 
     
-async def get_application(application_id: int, db: AsyncSession):
-    statement = select(Application).where(Application.id == application_id)
+async def get_application(user_id: int, application_id: int, db: AsyncSession):
+    statement = select(Application).where(Application.user_id == user_id, Application.id == application_id)
     application = await db.execute(statement)
     return application.scalar_one_or_none()
 
 
-async def delete_application(application_id: int, db: AsyncSession):
+async def delete_application(user_id:int, application_id: int, db: AsyncSession):
     result = await db.execute(
         delete(Application)
-        .where(Application.id == application_id)
+        .where(Application.user_id == user_id, Application.id == application_id)
         .returning(Application.id, Application.company, Application.position)
     )
     deleted_application = result.first()

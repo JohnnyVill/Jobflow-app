@@ -8,7 +8,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
-      fast-fail: false
+      fail-fast: false
       matrix:
         python-varsion: ["3.13"]
 

@@ -6,8 +6,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import undefer
 
 from app.core.security import key, token_algorithm
-from app.db.models.user import User
 from app.db.models.application import Application
+from app.db.models.user import User
 from app.tests.conftest import async_test_session_local
 
 

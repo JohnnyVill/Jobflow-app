@@ -1,5 +1,6 @@
 from enum import StrEnum
 
+
 class ApplicationStatus(StrEnum):
     APPLIED = "applied"
     REJECTED = "rejected"

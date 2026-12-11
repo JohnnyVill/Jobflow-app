@@ -2,11 +2,21 @@ import os
 from datetime import UTC, datetime, timedelta
 
 import jwt
+from dotenv import load_dotenv
 
 from app.schemas.users import UserResponse
 
-key = os.getenv("JWT_SECRET_KEY")
-token_algorithm = os.getenv("JWT_ALGORITHM")
+load_dotenv()
+
+def require_env(name: str) -> str:
+    value = os.getenv(name)
+    if not value:
+        raise ValueError("Token enviornment variable not set")
+    return value
+
+key = require_env("JWT_SECRET_KEY")
+token_algorithm = require_env("JWT_ALGORITHM")
+
 expires_in = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
 data = {
     "sub":str,

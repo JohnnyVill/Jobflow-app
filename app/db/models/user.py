@@ -1,10 +1,12 @@
 import datetime
-from pwdlib import PasswordHash
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, text
-from sqlalchemy.types import TIMESTAMP
-from app.db.database import Base
 from typing import TYPE_CHECKING
+
+from pwdlib import PasswordHash
+from sqlalchemy import String, text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.types import TIMESTAMP
+
+from app.db.database import Base
 
 if TYPE_CHECKING:
     from app.db.models.application import Application

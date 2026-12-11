@@ -1,0 +1,26 @@
+name: Test CI
+
+on:
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fast-fail: false
+      matrix:
+        python-varsion: ["3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python ${{matrix.python-version}}
+        uses: actions/setup-python@v3
+        with:
+          python-version: ${{matrix.python-version}}
+      - name: Install dependencies
+        run: uv sync --locked --all-extras --dev
+      - name: Test with pytest
+        run: make test
+      - name: Lint test with Ruff
+        run: make lint

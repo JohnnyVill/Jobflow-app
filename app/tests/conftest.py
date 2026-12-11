@@ -12,6 +12,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
+if not TEST_DATABASE_URL:
+    raise ValueError("TEST_DATABASE_URL environment variable is not set") 
 test_engine = create_async_engine(TEST_DATABASE_URL)
 
 #Test Session object maker

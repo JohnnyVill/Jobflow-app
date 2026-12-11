@@ -7,10 +7,14 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      JWT_SECRET_KEY: "jobflow-ci-only-signing-key-2026"
+      JWT_ALGORITHM: "HS256"
+      ACCESS_TOKEN_EXPIRE_MINUTES: "30"
     strategy:
       fail-fast: false
       matrix:
-        python-varsion: ["3.13"]
+        python-version: ["3.13"]
 
     steps:
       - uses: actions/checkout@v4
@@ -18,8 +22,10 @@ jobs:
         uses: actions/setup-python@v3
         with:
           python-version: ${{matrix.python-version}}
-      - name: Install dependencies
-        run: uv sync --locked --all-extras --dev
+      - name: Verify docker is running
+        run: docker compose up -d --build --wait
+      - name: Build test table
+        run: make migrate
       - name: Test with pytest
         run: make test
       - name: Lint test with Ruff

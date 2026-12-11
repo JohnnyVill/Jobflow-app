@@ -3,16 +3,16 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.dependencies import get_current_user
 from app.db.database import get_db
 from app.db.models.user import User
 from app.schemas.application import JobApplication
 from app.services.application_service import (
-   create_application,
-   delete_application,
-   get_application,
-   get_applications,
+    create_application,
+    delete_application,
+    get_application,
+    get_applications,
 )
-from app.api.dependencies import get_current_user
 
 applications_router = APIRouter(
     prefix="/applications",

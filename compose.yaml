@@ -18,6 +18,7 @@ services:
       test_db:
         condition: service_healthy
     volumes:
+      - ./app:/app/app
       - ./alembic:/app/alembic
       - ./alembic.ini:/app/alembic.ini
 

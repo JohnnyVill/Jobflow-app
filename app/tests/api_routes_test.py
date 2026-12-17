@@ -260,6 +260,28 @@ async def test_post_applications(client, sample_applications, auth_headers):
         assert response.status_code == 200
 
 
+@pytest.mark.parametrize("listing, employer", [
+    ("https://jobs.example.com/123", "https://company.example.com/apply/123"),
+    ("https://jobs.example.com/123", None),
+    (None, "https://company.example.com/apply/123"),
+    (None, None),
+])
+async def test_application_links(client, auth_headers, listing, employer):
+    payload = {"company": "Example", "position": "Engineer", "status": "applied",
+               "applied_date": "2025-03-01"}
+    if listing:
+        payload["job_listing_url"] = listing
+    if employer:
+        payload["employer_application_url"] = employer
+    response = await client.post("/applications", json=payload, headers=auth_headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["job_listing_url"] == listing
+    assert data["employer_application_url"] == employer
+    assert data["source"] == "Unknown"
+    assert data["applied_date"] == payload["applied_date"]
+
+
 async def test_duplicate_application(client, sample_applications,auth_headers):
     #populate table with data
     for application in sample_applications:

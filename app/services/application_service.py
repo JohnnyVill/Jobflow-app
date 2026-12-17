@@ -11,10 +11,16 @@ async def create_application(userId: int, application: JobApplication, db: Async
     try:
         
         new_application = Application(
-            user_id = userId,
+            user_id=userId,
             company=application.company,
             position=application.position,
-            status=application.status
+            status=application.status,
+            source=application.source,
+            applied_date=application.applied_date,
+            job_listing_url=str(application.job_listing_url) if application.job_listing_url else None,
+            employer_application_url=(
+                str(application.employer_application_url) if application.employer_application_url else None
+            ),
         )
         db.add(new_application)
         await db.commit()

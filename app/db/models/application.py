@@ -26,7 +26,7 @@ class Application(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     status: Mapped[ApplicationStatus] = mapped_column(Enum(ApplicationStatus), nullable=False)
     user: Mapped["User"] = relationship(back_populates="applications")
-    applied_date: Mapped[date] = mapped_column(Date, nullable=False, default=date.today)
+    applied_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     source: Mapped[str] = mapped_column(
         String(100), nullable=False, default="Unknown", server_default="Unknown"
     )

@@ -10,7 +10,7 @@ class JobApplication(BaseModel):
     company: str 
     position: str 
     status: ApplicationStatus
-    applied_date: date = Field(default_factory=date.today)
+    applied_date: date | None = None
     source: str = Field(default="Unknown", max_length=100)
     job_listing_url: HttpUrl | None = None
     employer_application_url: HttpUrl | None = None

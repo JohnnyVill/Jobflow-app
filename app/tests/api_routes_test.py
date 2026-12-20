@@ -282,6 +282,18 @@ async def test_application_links(client, auth_headers, listing, employer):
     assert data["applied_date"] == payload["applied_date"]
 
 
+@pytest.mark.parametrize("include_applied_date", [True, False])
+async def test_application_without_known_applied_date(client, auth_headers, include_applied_date):
+    payload = {"company": "Example", "position": "Engineer", "status": "applied"}
+    if include_applied_date:
+        payload["applied_date"] = None
+
+    response = await client.post("/applications", json=payload, headers=auth_headers)
+
+    assert response.status_code == 200
+    assert response.json()["applied_date"] is None
+
+
 async def test_duplicate_application(client, sample_applications,auth_headers):
     #populate table with data
     for application in sample_applications:

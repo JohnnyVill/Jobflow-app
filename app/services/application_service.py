@@ -1,7 +1,7 @@
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-
+from app.core.enums import ApplicationStatus
 from app.db.models.application import Application
 from app.schemas.application import JobApplication
 
@@ -48,6 +48,16 @@ async def get_application(user_id: int, application_id: int, db: AsyncSession):
     application = await db.execute(statement)
     return application.scalar_one_or_none()
 
+async def status_update_application(user_id: int, application_id: int, updated_status: ApplicationStatus, db: AsyncSession):
+    result = await db.execute(
+        update(Application)
+        .where(Application.user_id == user_id, Application.id == application_id)
+        .values(status = updated_status)
+        .returning(Application)
+    )
+    updated_application = result.scalar_one_or_none()
+    await db.commit()
+    return updated_application
 
 async def delete_application(user_id:int, application_id: int, db: AsyncSession):
     result = await db.execute(

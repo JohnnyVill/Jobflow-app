@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import ApplicationStatus
 from app.api.dependencies import get_current_user
 from app.db.database import get_db
 from app.db.models.user import User
@@ -12,6 +13,7 @@ from app.services.application_service import (
     delete_application,
     get_application,
     get_applications,
+    status_update_application,
 )
 
 applications_router = APIRouter(
@@ -39,6 +41,14 @@ async def get_app(current_user: CurrentUser, application_id : int, db: DbSession
     if application:
         return application
     raise HTTPException(status_code=404, detail="Application not found")
+
+@applications_router.patch("/{application_id}")
+async def status_update(current_user: CurrentUser, application_id: int, status: ApplicationStatus, db: DbSession):
+    application = await status_update_application(current_user.id, application_id, status, db)
+    if application is None:
+        raise HTTPException(status_code=404, detail="Application not found")
+    return application
+
 
 
 @applications_router.post("")

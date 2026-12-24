@@ -28,6 +28,7 @@ async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db:DbS
         token_data = TokenData(user_id = user_id)
     except InvalidTokenError:
         raise credentials_exception
+    
     user = await get_user(user_id=int(token_data.user_id),db=db)
     if user is None:
         raise credentials_exception

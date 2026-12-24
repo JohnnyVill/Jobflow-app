@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -30,6 +30,11 @@ async def get_user(user_id: int, db: AsyncSession):
 
 
 async def authenticate_user(credentials: UserCreation,db:AsyncSession):
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid email or password",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
     #Selecting the User table and checking if the credential pass match and email the table
     result = await db.execute(
         select(User)
@@ -41,9 +46,9 @@ async def authenticate_user(credentials: UserCreation,db:AsyncSession):
     #check if user is valid and if the password is valid for that user
     if user is None:
         #still check user here to prevent timing attacks
-        return None
+        raise credentials_exception
     if not user.check_password(credentials.password):
-        return None
+        raise credentials_exception
 
     return user
 

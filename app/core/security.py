@@ -23,11 +23,11 @@ data = {
     "exp": expires_in
 }
 
-def create_access_token(user: UserResponse):
+def create_access_token(user_id: int):
     to_encode = data.copy()
     expiration = datetime.now(UTC) + timedelta(minutes=expires_in)
     to_encode.update({
-        "sub": str(user.id),
+        "sub": str(user_id),
         "exp": expiration
     })
 

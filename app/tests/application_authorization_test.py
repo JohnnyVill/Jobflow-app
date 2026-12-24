@@ -56,3 +56,35 @@ async def test_users_can_only_delete_their_own_application(client, separate_appl
     assert response.status_code == 404
     response = await client.get(f"/applications/{second_id}", headers=second_headers)
     assert response.status_code == 200
+
+
+async def test_owner_can_update_status(client, separate_applications):
+    (headers, application_id), _ = separate_applications
+    path = f"/applications/{application_id}"
+    response = await client.patch(path, params={"status": "interview"}, headers=headers)
+    assert response.status_code == 200
+    assert (await client.get(path, headers=headers)).json()["status"] == "interview"
+
+
+async def test_other_user_cannot_update_status(client, separate_applications):
+    (other, _), (owner, application_id) = separate_applications
+    path = f"/applications/{application_id}"
+    response = await client.patch(path, params={"status": "offer"}, headers=other)
+    assert (await client.get(path, headers=owner)).json()["status"] == "applied"
+    assert response.status_code == 404
+
+
+async def test_status_update_requires_login(client, separate_applications):
+    (owner, application_id), _ = separate_applications
+    path = f"/applications/{application_id}"
+    response = await client.patch(path, params={"status": "offer"})
+    assert response.status_code == 401
+    assert (await client.get(path, headers=owner)).json()["status"] == "applied"
+
+
+async def test_invalid_status_is_rejected(client, separate_applications):
+    (owner, application_id), _ = separate_applications
+    path = f"/applications/{application_id}"
+    response = await client.patch(path, params={"status": "invalid"}, headers=owner)
+    assert response.status_code == 422
+    assert (await client.get(path, headers=owner)).json()["status"] == "applied"

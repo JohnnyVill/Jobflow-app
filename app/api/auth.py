@@ -27,7 +27,7 @@ async def register(user: UserCreation, db: DbSession):
 async def login(user: UserCreation, db: DbSession):
     authenticated_user = await authenticate_user(user, db)
     if  authenticated_user:
-        token = create_access_token(authenticated_user)
+        token = create_access_token(authenticated_user.id)
         return {
             "access_token": token,
             "token_type": "bearer"

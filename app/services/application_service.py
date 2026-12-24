@@ -1,6 +1,7 @@
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.core.enums import ApplicationStatus
 from app.db.models.application import Application
 from app.schemas.application import JobApplication

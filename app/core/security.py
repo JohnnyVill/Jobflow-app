@@ -4,8 +4,6 @@ from datetime import UTC, datetime, timedelta
 import jwt
 from dotenv import load_dotenv
 
-from app.schemas.users import UserResponse
-
 load_dotenv()
 
 def require_env(name: str) -> str:

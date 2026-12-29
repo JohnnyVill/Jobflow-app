@@ -29,6 +29,37 @@ async def separate_applications(client, auth_headers):
     return accounts
 
 
+async def test_application_list_requires_login(client):
+    response = await client.get("/applications")
+    assert response.status_code == 401
+
+
+async def test_application_list_filters_by_owner_before_pagination(client, separate_applications):
+    # Alternate owners so a page of global IDs would include another user's row.
+    owners = [(headers, [application_id]) for headers, application_id in separate_applications]
+    for index in range(2):
+        for headers, ids in owners:
+            response = await client.post(
+                "/applications",
+                headers=headers,
+                json={"company": f"Company {index}", "position": "Engineer", "status": "applied"},
+            )
+            assert response.status_code == 200
+            ids.append(response.json()["id"])
+
+    for headers, ids in owners:
+        for params, expected in (
+            ({}, ids),
+            ({"limit": 2}, ids[:2]),
+            ({"offset": 1, "limit": 2}, ids[1:]),
+            ({"offset": 2, "limit": 2}, ids[2:]),
+            ({"offset": 3, "limit": 2}, []),
+        ):
+            response = await client.get("/applications", headers=headers, params=params)
+            assert response.status_code == 200
+            assert [row["id"] for row in response.json()] == expected
+
+
 async def test_users_can_only_read_their_own_application(client, separate_applications):
     for headers, application_id in separate_applications:
         response = await client.get(f"/applications/{application_id}", headers=headers)

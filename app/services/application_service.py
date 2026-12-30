@@ -32,10 +32,17 @@ async def create_application(userId: int, application: JobApplication, db: Async
         return None
 
 
-async def get_applications(db: AsyncSession, *, user_id: int, offset: int, limit: int):
+async def get_applications(db: AsyncSession, *, user_id: int, offset: int, limit: int, status_search:ApplicationStatus | None = None):
     statement = (
         select(Application)
         .where(Application.user_id == user_id)
+    )
+
+    if status_search:
+        statement = statement.where(Application.status == status_search)
+
+    statement = (
+        statement
         .order_by(Application.id)
         .offset(offset)
         .limit(limit)

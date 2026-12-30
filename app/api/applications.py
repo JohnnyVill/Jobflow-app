@@ -28,10 +28,11 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 async def get_all_applications(
     current_user: CurrentUser,
     db: DbSession,
+    status: ApplicationStatus| None = None,
     offset: Annotated[int, Query(ge=0, le=2**63 - 1)] = 0,
     limit: Annotated[int, Query(ge=1, le=20)] = 20,
 ):
-    return await get_applications(db, user_id=current_user.id, offset=offset, limit=limit)
+    return await get_applications(db, user_id=current_user.id, offset=offset, limit=limit, status_search = status)
 
 
 @applications_router.get("/{application_id}")

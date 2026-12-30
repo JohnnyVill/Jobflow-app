@@ -29,6 +29,13 @@ async def separate_applications(client, auth_headers):
     return accounts
 
 
+async def test_status_filter_only_returns_owned_applications(client, separate_applications):
+    for headers, application_id in separate_applications:
+        response = await client.get("/applications", params={"status": "applied"}, headers=headers)
+        assert response.status_code == 200
+        assert [row["id"] for row in response.json()] == [application_id]
+
+
 async def test_users_can_only_read_their_own_application(client, separate_applications):
     for headers, application_id in separate_applications:
         response = await client.get(f"/applications/{application_id}", headers=headers)
